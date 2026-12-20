@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Ben’s Geography Bee Trainer</title>
+<meta name="claude:search" content="A practice app for the National Geography Bee, Junior Varsity level, with about 125 questions on landforms, US geography and landmarks. Take 10-question multiple-choice quizzes or play buzzer mode where the question reveals word by word and you buzz in early for more points. It tracks accuracy by category and shows weak spots. Similar to a quiz bowl or geography bee trainer.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f1f5f6;--panel:#fff;--tx:#0f2b46;--mu:#58707f;--sea:#1f6f98;--gold:#e5a50a;--ok:#2d8a4e;--no:#c8372d;--bd:#cfdce2;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1c2c;--panel:#12293e;--tx:#e6f0f5;--mu:#8fa9b8;--sea:#5db4e0;--gold:#f2b932;--ok:#5fcf86;--no:#ff7f72;--bd:#25435a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1c2c;--panel:#12293e;--tx:#e6f0f5;--mu:#8fa9b8;--sea:#5db4e0;--gold:#f2b932;--ok:#5fcf86;--no:#ff7f72;--bd:#25435a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:620px;margin:0 auto;padding:20px 16px 40px}
+h1{font:700 28px/1.15 Georgia,"Times New Roman",serif;margin:8px 0 4px}
+.sub{color:var(--mu);margin:0 0 20px}
+.top{display:flex;justify-content:space-between;color:var(--mu);font-size:15px;border-bottom:2px solid var(--bd);padding-bottom:8px;margin-bottom:18px}
+.q{font:400 22px/1.45 Georgia,"Times New Roman",serif;min-height:7.5em;margin:0 0 14px}
+button{font:inherit;cursor:pointer;color:var(--tx)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.mode{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--bd);border-left:6px solid var(--sea);border-radius:6px;padding:14px 16px;margin-bottom:12px}
+.mode b{display:block;font-size:19px}.mode span{color:var(--mu);font-size:15px}
+.opt{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--bd);border-radius:6px;padding:12px 14px;margin-bottom:10px}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--panel))}
+.opt.no{border-color:var(--no);background:color-mix(in srgb,var(--no) 18%,var(--panel))}
+.pri{background:var(--sea);color:#fff;border:0;border-radius:6px;padding:12px 22px;font-weight:600}
+.link{background:none;border:0;color:var(--sea);padding:6px 0;text-decoration:underline}
+#bz{display:block;margin:18px auto;width:170px;height:170px;border-radius:50%;border:8px solid var(--tx);background:var(--gold);color:#1a1200;font-weight:800;font-size:22px;box-shadow:0 7px 0 var(--tx)}
+#bz:active{transform:translateY(5px);box-shadow:0 2px 0 var(--tx)}
+.bar{height:12px;background:var(--bd);border-radius:6px;overflow:hidden;margin:4px 0 14px}.bar i{display:block;height:100%;background:var(--sea)}
+.bar.weak i{background:var(--no)}
+select{font:inherit;padding:6px;border-radius:6px;border:1px solid var(--bd);background:var(--panel);color:var(--tx)}
+.big{font:700 44px/1 Georgia,serif;margin:6px 0}
+@media(prefers-reduced-motion:no-preference){#bz{transition:transform .06s,box-shadow .06s}}
+</style></head><body><main id="app"></main>
+<script>
+const Q=[
+["Physical","This river, the longest in Europe, flows through Russia and empties into the Caspian Sea.","Volga","Danube","Dnieper","Don"],
+["Physical","The Atacama Desert, one of the driest places on Earth, lies mostly in this country.","Chile","Peru","Bolivia","Argentina"],
+["Physical","Reaching depths of more than 1,600 meters in Siberia, this is the deepest lake in the world.","Lake Baikal","Lake Tanganyika","Lake Superior","Lake Victoria"],
+["Physical","The Drakensberg mountains form much of the border between Lesotho and this country, which surrounds Lesotho completely.","South Africa","Namibia","Botswana","Mozambique"],
+["Physical","This strait, only about 14 kilometers wide at its narrowest, separates Spain from Morocco.","Strait of Gibraltar","Bosporus","Strait of Hormuz","Strait of Malacca"],
+["Physical","The delta of the Mekong River lies in the southern part of this country, near Ho Chi Minh City.","Vietnam","Cambodia","Thailand","Laos"],
+["Physical","Africa’s tallest peak, Mount Kilimanjaro, is in this country.","Tanzania","Kenya","Uganda","Ethiopia"],
+["Physical","The Pantanal, the largest tropical wetland on Earth, lies mostly within this country.","Brazil","Argentina","Colombia","Venezuela"],
+["Physical","Shrunk dramatically since the 1960s after its feeder rivers were diverted for irrigation, this sea lies between Kazakhstan and Uzbekistan.","Aral Sea","Caspian Sea","Black Sea","Dead Sea"],
+["Physical","The Danube, which flows through more countries than any other river, empties into this sea.","Black Sea","Baltic Sea","Adriatic Sea","Aegean Sea"],
+["Physical","Aconcagua, the highest peak in the Andes, is in this country.","Argentina","Chile","Peru","Bolivia"],
+["Physical","The Skeleton Coast, known for shipwrecks and fog, is in this country.","Namibia","Angola","South Africa","Mozambique"],
+["Physical","Cherrapunji, one of the wettest places on Earth, is in the Meghalaya hills of this country.","India","Bangladesh","Myanmar","Indonesia"],
+["Political","Bolivia and this other South American country are the only two without any ocean coastline.","Paraguay","Uruguay","Ecuador","Peru"],
+["Political","This is the only country that has coastlines on both the Caspian Sea and the Persian Gulf.","Iran","Iraq","Turkmenistan","Azerbaijan"],
+["Political","Counting its overseas territories, this country spans more time zones than any other.","France","Russia","United States","United Kingdom"],
+["Political","Eswatini is bordered by South Africa and by this one other country.","Mozambique","Zimbabwe","Botswana","Zambia"],
+["Political","This country became independent from Sudan in 2011.","South Sudan","Eritrea","Chad","Somaliland"],
+["Political","Japan and this country dispute ownership of the southern Kuril Islands.","Russia","China","South Korea","North Korea"],
+["Political","Svalbard, home to the Global Seed Vault, belongs to this country.","Norway","Denmark","Iceland","Russia"],
+["Political","Moved from Almaty in 1997, the capital of Kazakhstan was formerly called Akmola, and today goes by this name.","Astana","Bishkek","Tashkent","Karaganda"],
+["Political","This country built a new capital, Naypyidaw, in the 2000s.","Myanmar","Laos","Cambodia","Bangladesh"],
+["Capitals","Ouagadougou is the capital of this West African country.","Burkina Faso","Mali","Niger","Ghana"],
+["Capitals","Although Istanbul is far larger, this city is the capital of Turkey.","Ankara","Izmir","Bursa","Antalya"],
+["Capitals","Bishkek is the capital of this Central Asian country.","Kyrgyzstan","Tajikistan","Turkmenistan","Uzbekistan"],
+["Capitals","Abidjan is the largest city, but this inland city is the official capital of Côte d’Ivoire.","Yamoussoukro","Bouaké","San-Pédro","Korhogo"],
+["Capitals","This city on the Atlantic coast, not Casablanca, is the capital of Morocco.","Rabat","Marrakesh","Fez","Tangier"],
+["Capitals","Paramaribo is the capital of this South American country.","Suriname","Guyana","French Guiana","Belize"],
+["Capitals","Ulaanbaatar, one of the coldest national capitals, is in this country.","Mongolia","Kazakhstan","Kyrgyzstan","Nepal"],
+["Capitals","The capital of Bhutan is this city.","Thimphu","Kathmandu","Dhaka","Colombo"],
+["Human","The Sami people traditionally herd reindeer across the northern reaches of Norway, Sweden, Finland and Russia, a region known as this.","Lapland","Karelia","Svalbard","Jutland"],
+["Human","Quechua, once the language of the Inca Empire, is an official language of this country along with Spanish.","Peru","Brazil","Venezuela","Argentina"],
+["Human","This is the most populous country in Africa.","Nigeria","Ethiopia","Egypt","Democratic Republic of the Congo"],
+["Human","The Maasai people live mainly in Kenya and in this neighboring country.","Tanzania","Uganda","Somalia","Ethiopia"],
+["Human","Zoroastrianism, one of the world’s oldest religions, originated in what is now this country.","Iran","India","Iraq","Turkey"],
+["Human","The Māori are the indigenous people of this country.","New Zealand","Fiji","Samoa","Tonga"],
+["Human","This city straddles the Bosporus, with parts in both Europe and Asia.","Istanbul","Ankara","Athens","Sofia"],
+["Human","This microstate on the French Riviera has the highest population density of any country.","Monaco","Singapore","Malta","Bahrain"],
+["Landforms","A narrow strip of land connecting two larger landmasses, such as Panama, is called this.","Isthmus","Peninsula","Strait","Atoll"],
+["Landforms","Florida is an example of this landform, land surrounded by water on three sides.","Peninsula","Isthmus","Atoll","Delta"],
+["Landforms","A ring-shaped coral island enclosing a lagoon is called this.","Atoll","Fjord","Mesa","Butte"],
+["Landforms","Common in Norway, this long, narrow, steep-sided inlet was carved by a glacier.","Fjord","Estuary","Delta","Gulf"],
+["Landforms","Found in Monument Valley, this flat-topped hill is smaller than a mesa.","Butte","Mesa","Dune","Moraine"],
+["Landforms","The Nile and the Mississippi both end in this fan-shaped deposit of sediment.","Delta","Estuary","Floodplain","Oxbow lake"],
+["Landforms","A glacier leaves behind a ridge of unsorted rock and debris called this.","Moraine","Dune","Levee","Caldera"],
+["Landforms","Crater Lake in Oregon fills this type of volcanic depression, formed when a volcano collapsed.","Caldera","Moraine","Sinkhole","Cirque"],
+["Landforms","A crescent-shaped lake formed when a river meander is cut off is called this.","Oxbow lake","Kettle lake","Playa","Lagoon"],
+["Landforms","Caves and sinkholes are typical of this kind of terrain, formed as water dissolves limestone.","Karst","Mesa","Moraine","Dune"],
+["Landforms","Wind-blown silt called loess forms fertile plateaus in the north of this country.","China","Egypt","Brazil","Australia"],
+["Landforms","The Mariana Trench, the deepest known point in the oceans, lies in this ocean.","Pacific Ocean","Atlantic Ocean","Indian Ocean","Arctic Ocean"],
+["Landforms","At the Mid-Atlantic Ridge, plates move apart, which is called this type of boundary.","Divergent","Convergent","Transform","Subduction"],
+["Landforms","The San Andreas Fault marks this type of boundary, where plates slide past each other.","Transform","Divergent","Convergent","Rift"],
+["Landforms","The Himalayas rose from the collision of the Indian Plate with this plate.","Eurasian Plate","Pacific Plate","African Plate","Antarctic Plate"],
+["Landforms","Mount Fuji is this type of volcano, a steep cone built of alternating layers of lava and ash.","Stratovolcano","Shield volcano","Cinder cone","Caldera"],
+["Landforms","Mauna Loa in Hawaii is this type of volcano, broad and gently sloped from fluid lava.","Shield volcano","Stratovolcano","Cinder cone","Lava dome"],
+["Landforms","The Hawaiian Islands formed as a plate moved over a stationary plume of magma called this.","Hot spot","Rift zone","Subduction zone","Fault line"],
+["Landforms","Off the coast of Queensland lies the largest coral reef system on Earth, called this.","Great Barrier Reef","Belize Barrier Reef","Red Sea Reef","Coral Triangle"],
+["Landforms","By area, the largest desert on Earth is the ice-covered continent of this name.","Antarctica","Sahara","Gobi","Arabian"],
+["Landforms","Called the Roof of the World, the Tibetan Plateau lies mostly in this country.","China","India","Nepal","Bhutan"],
+["Landforms","Lake Titicaca, the highest large navigable lake, lies on the border of Bolivia and this country.","Peru","Chile","Argentina","Ecuador"],
+["US Geography","Joining the Mississippi just north of St. Louis, this is the longest river in the United States.","Missouri River","Ohio River","Colorado River","Rio Grande"],
+["US Geography","The Mississippi River begins at Lake Itasca in this state.","Minnesota","Wisconsin","Iowa","Michigan"],
+["US Geography","This state has the longest coastline of any in the United States.","Alaska","Florida","California","Hawaii"],
+["US Geography","Maine borders only one other state, which is this one.","New Hampshire","Vermont","Massachusetts","New York"],
+["US Geography","The Four Corners meet at Colorado, Utah, Arizona and this state.","New Mexico","Nevada","Wyoming","Texas"],
+["US Geography","Mount Whitney, the highest point in the contiguous United States, is in this state.","California","Colorado","Washington","Nevada"],
+["US Geography","Badwater Basin, the lowest point in North America, is in this national park.","Death Valley","Joshua Tree","Great Basin","Sequoia"],
+["US Geography","The Great Salt Lake is in this state.","Utah","Nevada","Idaho","Wyoming"],
+["US Geography","The Appalachian Trail runs from Georgia to Mount Katahdin in this state.","Maine","Vermont","New Hampshire","Massachusetts"],
+["US Geography","This is the only Great Lake located entirely within the United States.","Lake Michigan","Lake Superior","Lake Huron","Lake Erie"],
+["US Geography","Niagara Falls lies on the river connecting Lake Erie to this Great Lake.","Lake Ontario","Lake Huron","Lake Michigan","Lake Superior"],
+["US Geography","The Ohio River meets the Mississippi at the southern tip of Illinois, near this city.","Cairo","Memphis","Louisville","Paducah"],
+["US Geography","The Columbia River forms most of the border between Washington and this state.","Oregon","Idaho","California","Montana"],
+["US Geography","The Rio Grande rises in the San Juan Mountains of this state.","Colorado","New Mexico","Texas","Arizona"],
+["US Geography","By area, this is the third-largest state, after Alaska and Texas.","California","Montana","New Mexico","Arizona"],
+["US Geography","This is the least populous state.","Wyoming","Vermont","Alaska","North Dakota"],
+["US Geography","This state has more national parks than any other.","California","Alaska","Utah","Colorado"],
+["US Geography","The Great Smoky Mountains straddle Tennessee and this state.","North Carolina","Virginia","Georgia","Kentucky"],
+["US Geography","The Mississippi River Delta lies in this state.","Louisiana","Mississippi","Arkansas","Texas"],
+["US Geography","The Ogallala Aquifer lies beneath much of this region of the United States.","Great Plains","Appalachians","Pacific Northwest","Gulf Coast"],
+["US Geography","The Continental Divide runs through this mountain range in the western United States.","Rocky Mountains","Sierra Nevada","Cascade Range","Appalachians"],
+["US Geography","Cape Cod is a peninsula in this state.","Massachusetts","Maine","Rhode Island","Connecticut"],
+["US Geography","The Chesapeake Bay is bordered by Maryland and this state.","Virginia","North Carolina","New Jersey","Pennsylvania"],
+["US Geography","The Bering Strait separates Alaska from this country.","Russia","Canada","Japan","Greenland"],
+["US Geography","The saguaro cactus is a symbol of this desert, which covers southern Arizona.","Sonoran Desert","Mojave Desert","Great Basin Desert","Chihuahuan Desert"],
+["US Geography","Pierre is the capital of this state.","South Dakota","North Dakota","Nebraska","Wyoming"],
+["US Geography","Helena is the capital of this state.","Montana","Idaho","Wyoming","Oregon"],
+["US Geography","Montpelier, one of the smallest state capitals, is in this state.","Vermont","Maine","New Hampshire","Connecticut"],
+["Landmarks","Christ the Redeemer overlooks this Brazilian city.","Rio de Janeiro","São Paulo","Salvador","Brasília"],
+["Landmarks","Built by the Inca, Machu Picchu is in this country.","Peru","Bolivia","Ecuador","Colombia"],
+["Landmarks","The rock-cut city of Petra is in this country.","Jordan","Syria","Egypt","Saudi Arabia"],
+["Landmarks","The temple complex of Angkor Wat is in this country.","Cambodia","Thailand","Laos","Vietnam"],
+["Landmarks","The Taj Mahal stands on the Yamuna River in this city.","Agra","Delhi","Jaipur","Mumbai"],
+["Landmarks","The Great Pyramid of Giza stands near this capital city.","Cairo","Alexandria","Luxor","Aswan"],
+["Landmarks","Victoria Falls lies on the border of Zambia and this country.","Zimbabwe","Botswana","Mozambique","Tanzania"],
+["Landmarks","Angel Falls, the tallest uninterrupted waterfall, is in this country.","Venezuela","Brazil","Guyana","Colombia"],
+["Landmarks","Iguazu Falls lies on the border of Argentina and this country.","Brazil","Paraguay","Uruguay","Bolivia"],
+["Landmarks","Stonehenge stands on Salisbury Plain in this country.","England","Ireland","Scotland","Wales"],
+["Landmarks","The Sagrada Família is in this Spanish city.","Barcelona","Madrid","Seville","Valencia"],
+["Landmarks","The Leaning Tower of Pisa is in this region of Italy.","Tuscany","Lombardy","Sicily","Veneto"],
+["Landmarks","The Acropolis overlooks this city.","Athens","Sparta","Thessaloniki","Corinth"],
+["Landmarks","The tidal island abbey of Mont-Saint-Michel is in this region of France.","Normandy","Provence","Alsace","Burgundy"],
+["Landmarks","The Burj Khalifa, the world’s tallest building, is in this city.","Dubai","Doha","Abu Dhabi","Riyadh"],
+["Landmarks","The Forbidden City is in the center of this city.","Beijing","Xi’an","Shanghai","Nanjing"],
+["Landmarks","The Statue of Liberty stands on Liberty Island in this harbor.","New York Harbor","Boston Harbor","Chesapeake Bay","San Francisco Bay"],
+["Landmarks","The Gateway Arch, the tallest man-made monument in the United States, is in this city.","St. Louis","Kansas City","Memphis","Chicago"],
+["Landmarks","The Golden Gate Bridge crosses the strait linking the Pacific Ocean with this bay.","San Francisco Bay","Monterey Bay","Puget Sound","Tomales Bay"],
+["Landmarks","The Space Needle is in this city.","Seattle","Portland","Tacoma","Spokane"],
+["Landmarks","Old Faithful geyser in Yellowstone National Park is located mainly in this state.","Wyoming","Montana","Idaho","Utah"],
+["Landmarks","Arches National Park, with more than 2,000 natural sandstone arches, is in this state.","Utah","Arizona","Colorado","New Mexico"],
+["Landmarks","Mount Rushmore is carved into the Black Hills of this state.","South Dakota","Wyoming","Montana","Nebraska"],
+["Landmarks","The Hoover Dam holds back Lake Mead on this river.","Colorado River","Columbia River","Snake River","Rio Grande"],
+["Landmarks","Mount Vesuvius, which buried Pompeii, overlooks this bay.","Bay of Naples","Gulf of Taranto","Ligurian Sea","Bay of Biscay"],
+["Landmarks","The Banaue Rice Terraces are in this country.","Philippines","Indonesia","Vietnam","Thailand"],
+["Landmarks","The Maya pyramid of Chichén Itzá is on this peninsula.","Yucatán Peninsula","Baja California Peninsula","Florida Peninsula","Iberian Peninsula"],
+["Political","Liechtenstein is bordered by Switzerland and this country.","Austria","Germany","Italy","France"],
+["Political","The Øresund Bridge links Denmark with this country.","Sweden","Norway","Germany","Finland"],
+["Political","Landlocked Mongolia lies between Russia and this country.","China","Kazakhstan","Kyrgyzstan","India"],
+["Political","The Gulf of Aqaba touches Egypt, Israel, Jordan and this country.","Saudi Arabia","Yemen","Oman","Iraq"],
+["Capitals","Wellington is the capital of this country.","New Zealand","Australia","Fiji","Samoa"],
+["Capitals","Addis Ababa is the capital of this East African country.","Ethiopia","Kenya","Eritrea","Sudan"],
+["Capitals","Hanoi is the capital of this country.","Vietnam","Laos","Cambodia","Thailand"],
+["Human","The Basque people live in northern Spain and in the southwest of this country.","France","Portugal","Andorra","Italy"]
+];
+const CATS=[...new Set(Q.map(q=>q[0]))];
+let S={};try{S=JSON.parse(localStorage.getItem("gbt")||"{}")}catch(e){}
+S.st=S.st||{};S.best=S.best||0;
+const save=()=>{try{localStorage.setItem("gbt",JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const rate=c=>{const s=S.st[c]||{r:0,w:0},t=s.r+s.w;return t?s.r/t:null};
+function pick(n,c){const pool=Q.filter(q=>!c||q[0]===c),out=[];while(out.length<n&&pool.length){const w=pool.map(q=>{const r=rate(q[0]);return 1+3*(r===null?.3:1-r)});let x=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<w.length-1&&x>w[i]){x-=w[i];i++}out.push(pool.splice(i,1)[0])}return out}
+function record(c,ok){const s=S.st[c]=S.st[c]||{r:0,w:0};ok?s.r++:s.w++;save()}
+let G,timer,TP="",SP=300;
+function home(){clearInterval(timer);document.onkeydown=null;
+$("app").innerHTML=`<h1>Ben’s Geography Bee Trainer</h1><p class="sub">National Geography Bee, Junior Varsity practice. Questions you miss come up more often.</p>
+<button class="mode" id="m1"><b>Quiz</b><span>10 multiple-choice questions, four answer choices each, like the qualifying exam.</span></button>
+<button class="mode" id="m2"><b>Buzzer</b><span>Questions reveal word by word. Buzz early for 10 points, late for 5. A wrong answer costs 5.</span></button>
+<button class="mode" id="m3"><b>My progress</b><span>Accuracy by topic and your best buzzer score.</span></button>
+<p>Topic: <select id="tp"><option value="">All topics</option>${CATS.map(c=>`<option>${c}</option>`).join("")}</select></p><p>Reading speed for buzzer: <select id="sp"><option value="420">Slow</option><option value="300" selected>Normal</option><option value="210">Fast</option></select></p>`;
+$("m1").onclick=()=>start("quiz");$("m2").onclick=()=>start("buzz");$("m3").onclick=prog}
+function start(mode){if($("tp")){TP=$("tp").value;SP=+$("sp").value}G={mode,qs:pick(10,TP),i:0,score:0,ok:0,ms:SP,miss:{}};next()}
+function next(){G.i>=G.qs.length?end():(G.mode==="buzz"?buzz(G.qs[G.i]):quiz(G.qs[G.i]))}
+const head=()=>`<div class="top"><span>Question ${G.i+1} of ${G.qs.length}</span><span>${G.score} points</span></div>`;
+const opts=q=>shuf(q.slice(2)).map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join("");
+function wire(q,pts){document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>fin(q,b.dataset.o,pts))}
+function fb(msg){$("fb").innerHTML=`<p>${msg}</p><button class="pri" id="nx">${G.i+1<G.qs.length?"Next question":"See results"}</button>`;$("nx").onclick=()=>{G.i++;next()};$("nx").focus()}
+function quiz(q){$("app").innerHTML=head()+`<p class="q">${q[1]}</p><div>${opts(q)}</div><div id="fb"></div>`;wire(q,10)}
+function fin(q,c,pts){const ok=c===q[2];record(q[0],ok);if(ok){G.ok++;G.score+=pts}else{G.miss[q[0]]=(G.miss[q[0]]||0)+1;if(G.mode==="buzz")G.score-=5}
+document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(b.dataset.o===q[2])b.classList.add("ok");else if(b.dataset.o===c)b.classList.add("no")});
+fb(ok?"Correct.":"The answer was "+q[2]+".")}
+function buzz(q){const w=q[1].split(" ");let k=0;
+$("app").innerHTML=head()+`<p class="q" id="qt"></p><button id="bz">BUZZ</button><p class="sub" id="hint" style="text-align:center">Press the button or the space bar</p><div id="o"></div><div id="fb"></div>`;
+const hit=()=>{if(!$("bz"))return;clearInterval(timer);const early=k/w.length<.6;$("bz").remove();$("hint").textContent=early?"Early buzz: 10 points":"Late buzz: 5 points";$("o").innerHTML=opts(q);wire(q,early?10:5)};
+$("bz").onclick=hit;document.onkeydown=e=>{if(e.code==="Space"){e.preventDefault();hit()}};
+timer=setInterval(()=>{k++;$("qt").textContent=w.slice(0,k).join(" ");if(k>=w.length){clearInterval(timer);if(!$("bz"))return;$("bz").remove();$("hint").textContent="";record(q[0],false);G.miss[q[0]]=(G.miss[q[0]]||0)+1;fb("No buzz. The answer was "+q[2]+".")}},G.ms)}
+function end(){document.onkeydown=null;let note="";
+if(G.mode==="buzz"&&G.score>S.best){S.best=G.score;save();note="<p>New best buzzer score.</p>"}
+const m=Object.entries(G.miss).sort((a,b)=>b[1]-a[1])[0];
+$("app").innerHTML=`<h1>${G.ok} of ${G.qs.length} correct</h1><p class="big">${G.score} points</p>${note}<p>${m?"Most misses this round: "+m[0]+".":"No misses this round."}</p><button class="pri" id="a">Play again</button> <button class="link" id="h">Home</button>`;
+$("a").onclick=()=>start(G.mode);$("h").onclick=home}
+function prog(){const rows=CATS.map(c=>{const s=S.st[c]||{r:0,w:0},t=s.r+s.w,r=rate(c);return `<div>${c}: ${t?Math.round(r*100)+"% correct ("+s.r+" of "+t+")":"not tried yet"}<div class="bar ${r!==null&&r<.6?"weak":""}"><i style="width:${t?r*100:0}%"></i></div></div>`}).join("");
+$("app").innerHTML=`<h1>My progress</h1><p class="sub">Best buzzer score: ${S.best}. Red bars are topics under 60%.</p>${rows}<button class="link" id="h">Home</button> <button class="link" id="r">Reset progress</button>`;
+$("h").onclick=home;$("r").onclick=()=>{if($("r").dataset.s){S={st:{},best:0};save();prog()}else{$("r").dataset.s=1;$("r").textContent="Tap again to erase all progress"}}}
+home();
+</script></body></html>
